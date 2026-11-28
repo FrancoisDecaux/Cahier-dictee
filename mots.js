@@ -232,18 +232,18 @@ const LISTES = {
     prenom: "",
     classe: "CE1",
     niveau: 1,
-    titre: "La lettre d",
+    titre: "Les accents",
     mots: [
-      { mot: "un drapeau", pieges: ["drapo", "drapaut", "drappeau"], phrase: "Le {} de la France est bleu, blanc, rouge." },
-      { mot: "le nord", pieges: ["nor", "nort", "nore"], phrase: "La boussole montre le {}." },
-      { mot: "décider", pieges: ["désider", "décidé", "dessider"], phrase: "C'est à toi de {}." },
-      { mot: "beau", pieges: ["bau", "bo", "beaux"], phrase: "Il fait {} aujourd'hui." },
-      { mot: "la Suède", pieges: ["suède", "Suéde", "Suèd"], phrase: "Mon ami habite en {}." },
-      { mot: "une légende", pieges: ["lègende", "léjende", "légande"], phrase: "Papi me raconte une {}." },
-      { mot: "le froid", pieges: ["froit", "froi", "frois"], phrase: "En hiver, le {} pique les doigts." },
-      { mot: "dehors", pieges: ["dehor", "déhors", "deors"], phrase: "Les enfants jouent {}." },
-      { mot: "raconter", pieges: ["racontter", "raconté", "rakonter"], phrase: "Maman aime {} des histoires." },
-      { mot: "un fjord", pieges: ["fjor", "fjort", "fyord"], phrase: "Le bateau entre dans un {}." }
+      { mot: "fêter", pieges: ["féter", "fèter", "feter"], phrase: "Nous allons {} l'anniversaire de Papi." },
+      { mot: "décorer", pieges: ["dècorer", "decorer", "décoré"], phrase: "On va {} le sapin." },
+      { mot: "déjà", pieges: ["déja", "dèjà", "deja"], phrase: "Il est {} l'heure de dormir." },
+      { mot: "le lièvre", pieges: ["liévre", "lievre", "lièvr"], phrase: "Le {} court très vite." },
+      { mot: "la Chine", pieges: ["chine", "Chinne", "Shine"], phrase: "La Grande Muraille est en {}." },
+      { mot: "préparer", pieges: ["prèparer", "preparer", "préparé"], phrase: "Je vais {} mon cartable." },
+      { mot: "là-bas", pieges: ["la-bas", "là bas", "là-ba"], phrase: "Regarde le bateau, {} !" },
+      { mot: "un pétard", pieges: ["pètard", "pétar", "pétart"], phrase: "Le {} fait un grand bruit." },
+      { mot: "le défilé", pieges: ["défilè", "défiler", "défillé"], phrase: "Le {} passe dans la rue." },
+      { mot: "drôle", pieges: ["drole", "drolle", "drôl"], phrase: "Ce clown est très {}." }
     ]
   }
 };
