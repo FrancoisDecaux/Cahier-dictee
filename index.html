@@ -408,6 +408,66 @@
   .garde { max-width: 420px; align-self: center; width: 100%; text-align: center; }
   .garde .pave { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 
+  /* le pendu aux ballons */
+  .ballons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; min-height: 62px; }
+  .ballon {
+    position: relative;
+    width: 34px; height: 42px;
+    border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%;
+    background: var(--cb, var(--fluo));
+    border: 2px solid var(--encre);
+  }
+  .ballon::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 16px; background: var(--encre-douce); }
+  .ballon.parti { animation: envol .9s ease-in forwards; }
+  @keyframes envol { to { transform: translateY(-160px) rotate(12deg); opacity: 0; } }
+  .mot-trous .l.vide { color: var(--encre-douce); border-bottom: 4px solid var(--encre); min-width: .7em; height: 1.2em; margin: 0 2px; }
+  .touche.bonne { background: var(--vert-pale) !important; border-color: var(--vert); color: var(--vert); box-shadow: none; }
+  .touche.mauvaise { background: var(--carreau) !important; border-color: var(--carreau-fort); color: var(--carreau-fort); box-shadow: none; text-decoration: line-through; }
+
+  /* la pluie de mots */
+  .ciel {
+    position: relative;
+    width: 100%;
+    height: min(60vh, 640px);
+    min-height: 330px;
+    overflow: hidden;
+    border: 2px solid var(--encre);
+    border-radius: 14px;
+    background: linear-gradient(#EAF2FB, var(--papier) 85%);
+    touch-action: manipulation;
+  }
+  .ciel::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--reglure); }
+  .goutte {
+    position: absolute; top: 0;
+    padding: 8px 14px;
+    border: 2px solid var(--encre);
+    border-radius: 14px;
+    background: var(--blanc);
+    font-size: clamp(19px, 3.2vw, 27px);
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: var(--ombre);
+    will-change: transform;
+  }
+  .goutte.attrape { background: var(--vert-pale); border-color: var(--vert); color: var(--vert); transition: opacity .4s; opacity: 0; }
+  .goutte.fautee { background: var(--rouge-pale); border-color: var(--rouge); z-index: 2; }
+  .goutte.fautee s { color: var(--rouge); }
+  .goutte.fautee b { color: var(--vert); }
+  .goutte.manquee { background: var(--fluo-pale); z-index: 2; }
+  .goutte.manquee small { display: block; font-size: 14px; font-weight: 400; color: var(--encre-douce); }
+  .goutte.evitee { opacity: 0; color: var(--rouge); text-decoration: line-through; transition: opacity .6s; }
+  .vies { display: flex; gap: 4px; align-items: center; }
+  .vies svg { width: 26px; height: 26px; }
+  .vies svg.perdue { opacity: .18; }
+  .reglages { display: flex; flex-direction: column; gap: 14px; align-items: center; width: 100%; }
+  .vitesses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; max-width: 560px; }
+  .vitesses .bouton, .accel { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .vitesses .bouton small, .accel small { font-weight: 400; font-size: 14px; color: var(--encre-douce); }
+  .bouton.choisi { background: var(--fluo-pale); box-shadow: inset 0 0 0 2px var(--encre), var(--ombre); }
+  .regle-pluie { font-size: 20px; text-align: center; max-width: 560px; margin: 0; }
+  .regle-pluie .ex-ok { background: var(--vert-pale); color: var(--vert); padding: 0 8px; border-radius: 6px; font-weight: 700; }
+  .regle-pluie .ex-ko { background: var(--rouge-pale); color: var(--rouge); padding: 0 8px; border-radius: 6px; font-weight: 700; text-decoration: line-through; }
+
   /* mots mêlés */
   .meles { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; align-items: flex-start; width: 100%; }
   .grille {
@@ -489,6 +549,7 @@ const Stock = {
 };
 
 const ICONES = {
+  coeur: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z" fill="#E4877E" stroke="#1D3480" stroke-width="1.6" stroke-linejoin="round"/></svg>',
   etoile: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.8 6.2 20.1l1.4-6.4L2.7 9.3l6.5-.7z" fill="#FFB05C" stroke="#1D3480" stroke-width="1.6" stroke-linejoin="round"/></svg>',
   son: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
 };
@@ -822,6 +883,8 @@ const JEUX = [
   { id: "dictee", nom: "La dictée", desc: "Écoute le mot et écris-le." },
   { id: "flash", nom: "Le flash", desc: "Regarde bien le mot, puis écris-le de mémoire." },
   { id: "meles", nom: "Les mots mêlés", desc: "Retrouve les mots cachés dans la grille." },
+  { id: "pendu", nom: "Le pendu aux ballons", desc: "Devine le mot lettre par lettre avant que les ballons s'envolent." },
+  { id: "pluie", nom: "La pluie de mots", desc: "Attrape les mots bien écrits, laisse tomber les fautes." },
   { id: "melange", nom: "Le grand mélange", desc: "Un peu de chaque jeu, au hasard." }
 ];
 
@@ -848,6 +911,11 @@ function apercu(id, p) {
     const bruit = () => choisir("aeinrstulo".split(""));
     return [bruit(), ...t, bruit()].map((c, k) => `<span class="ap-case${k > 0 && k <= t.length ? " on" : ""}">${esc(c)}</span>`).join("");
   }
+  if (id === "pendu") {
+    const L = [...w];
+    return `<span class="ballon" style="width:18px;height:22px;--cb:#F7B3CF"></span><span class="ballon" style="width:18px;height:22px;--cb:#9BD3F5"></span>&nbsp;` + L.map((c, k) => k % 3 === 1 ? '<span class="ap-trou"></span>' : esc(c)).join("");
+  }
+  if (id === "pluie") return `<span class="ap-juste">${esc(w)}</span> ↓ <span class="ap-barre">${esc(piegesPour(e, 1)[0])}</span>`;
   if (id === "flash") return `<span style="opacity:.35">${esc(w)}</span> → <span class="ap-trou" style="width:2.5em"></span>`;
   return `<span class="ap-tuile">?</span><span class="ap-tuile">${esc(syllabes(w)[0])}</span><span class="haut-parleur">${ICONES.son}</span><span class="ap-trou"></span>`;
 }
@@ -881,14 +949,15 @@ function ecranMenu(p) {
     </div>
   `);
   document.getElementById("retour").onclick = ecranAccueil;
-  app.querySelectorAll(".carte-jeu").forEach(b => b.onclick = () => b.dataset.j === "meles" ? ecranGrilles(p) : lancerPartie(p, b.dataset.j));
+  app.querySelectorAll(".carte-jeu").forEach(b => b.onclick = () => b.dataset.j === "meles" ? ecranGrilles(p) : b.dataset.j === "pluie" ? ecranPluie(p) : lancerPartie(p, b.dataset.j));
 }
 
 /* =========================================================
    Déroulement d'une partie
    ========================================================= */
 function lancerPartie(p, jeu) {
-  const serie = tirerSerie(p);
+  // le pendu prend plus de temps par mot : séries de 5
+  const serie = tirerSerie(p, jeu === "pendu" ? 5 : 10);
   // total = nombre de mots comptés ; les mots ratés sont rejoués à la fin ("deuxième chance")
   S = { p, jeu, niveau: liste(p).niveau, serie, total: serie.length, etats: [], i: 0, points: 0, resultats: [] };
   if (!S.serie.length) { ecranMenu(p); return; }
@@ -1310,6 +1379,245 @@ MOTEURS.flash = (e, zone) => {
   }
   montrer();
 };
+
+/* ---------- 6. Le pendu aux ballons ---------- */
+const COULEURS_BALLONS = ["#F7B3CF", "#9BD3F5", "#FFD27A", "#8EE0A8", "#C9B6F2", "#FFB38A", "#A8E6E0", "#E2E58A"];
+MOTEURS.pendu = (e, zone) => {
+  consigne("Devine le mot, lettre par lettre");
+  const lettres = [...e.mot];
+  const estLettre = c => /\p{L}/u.test(c);
+  const aTrouver = new Set(lettres.filter(estLettre).map(c => c.toLowerCase()));
+  const trouvees = new Set();
+  const total = S.niveau === 1 ? 8 : 6;
+  let vies = total;
+  const RANGS = [
+    ["é", "è", "ê", "à", "â", "ç", "ù", "û", "î", "ï", "ô", "ë", "œ"],
+    ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"],
+    ["k", "l", "m", "n", "o", "p", "q", "r", "s", "t"],
+    ["u", "v", "w", "x", "y", "z"]
+  ];
+  zone.innerHTML = `
+    ${e.phrase ? `<p class="phrase">${esc(e.phrase).replace("{}", '<span class="blanc"></span>')}</p>` : ""}
+    <div class="ballons" id="ballons">${Array.from({ length: total }, (_, k) => `<span class="ballon" style="--cb:${COULEURS_BALLONS[k % COULEURS_BALLONS.length]}"></span>`).join("")}</div>
+    <div class="reglure"><div class="mot-trous" id="mot"></div></div>
+    <button class="bouton haut-parleur" id="ecouter">${ICONES.son} Écouter le mot</button>
+    <div class="clavier">${RANGS.map((r, i) => `<div class="rang${i === 0 ? " accents" : ""}">${r.map(k => `<button class="touche" data-k="${k}">${k}</button>`).join("")}</div>`).join("")}</div>
+  `;
+  const mot = zone.querySelector("#mot");
+  zone.querySelector("#ecouter").onclick = () => dire(affiche(e));
+  const partiel = () => lettres.map(c => !estLettre(c) || trouvees.has(c.toLowerCase()) ? c : "_").join("");
+  function dessiner() {
+    mot.innerHTML = (e.det ? `<span class="l det">${esc(e.det)}</span>${e.det.endsWith("'") ? "" : '<span class="espace"></span>'}` : "") +
+      lettres.map(c => c === " " ? '<span class="espace"></span>'
+        : !estLettre(c) || trouvees.has(c.toLowerCase()) ? `<span class="l">${esc(c)}</span>` : '<span class="l vide"></span>').join("");
+  }
+  zone.querySelectorAll(".touche").forEach(t => t.onclick = () => {
+    if (S.fini || t.disabled) return;
+    const k = t.dataset.k;
+    t.disabled = true;
+    if (aTrouver.has(k)) {
+      trouvees.add(k);
+      t.classList.add("bonne");
+      dessiner();
+      if (trouvees.size === aTrouver.size) gagne(e, mot);
+      return;
+    }
+    t.classList.add("mauvaise");
+    vies--;
+    const b = zone.querySelectorAll(".ballon:not(.parti)");
+    if (b.length) b[b.length - 1].classList.add("parti");
+    if (vies > 0) {
+      message(vies === 1 ? "Attention, plus qu'un ballon !" : `Pas de « ${k} » dans ce mot.`, "ko");
+      return;
+    }
+    S.fini = true; son("ko");
+    plusTard(() => { S.fini = false; echec(e, partiel(), "Tu avais trouvé"); }, 900);
+  });
+  dessiner();
+};
+
+/* =========================================================
+   La pluie de mots
+   ========================================================= */
+const VITESSES = [
+  { id: "tortue", nom: "Tortue", desc: "tout doucement", duree: 11 },
+  { id: "lapin", nom: "Lapin", desc: "vitesse normale", duree: 8 },
+  { id: "guepard", nom: "Guépard", desc: "très rapide", duree: 5.5 }
+];
+
+function ecranPluie(p) {
+  const l = liste(p);
+  const reg = Object.assign({ vitesse: "tortue", accel: true }, Stock.lire(`pluie:${p}`, {}));
+  const exemple = l.entrees.find(e => e.pieges && e.mot.length >= 5) || l.entrees[0];
+  const rec = Stock.lire(`record:${p}:pluie`, null);
+  function rendre() {
+    afficher(`
+      <div class="barre"><button class="bouton" id="stop">← Menu</button></div>
+      <main class="scene">
+        <p class="nom-jeu">La pluie de mots</p>
+        <p class="regle-pluie">Les mots tombent du ciel. Touche ceux qui sont <span class="ex-ok">${esc(exemple.mot)}</span> bien écrits,
+          et laisse tomber ceux qui ont une <span class="ex-ko">${esc(piegesPour(exemple, 1)[0])}</span> faute.</p>
+        <div class="reglages">
+          <p class="consigne">Choisis ta vitesse</p>
+          <div class="vitesses">
+            ${VITESSES.map(v => `<button class="bouton${reg.vitesse === v.id ? " choisi" : ""}" data-v="${v.id}">${v.nom}<small>${v.desc}</small></button>`).join("")}
+          </div>
+          <button class="bouton accel${reg.accel ? " choisi" : ""}" id="accel">De plus en plus vite : ${reg.accel ? "oui" : "non"}<small>${reg.accel ? "la pluie accélère petit à petit" : "la vitesse ne change pas"}</small></button>
+          <button class="bouton plein" id="go">C'est parti !</button>
+          ${rec ? `<p class="aide">Ton record : ${rec.points}/${rec.sur}</p>` : ""}
+        </div>
+      </main>
+    `);
+    document.getElementById("stop").onclick = () => ecranMenu(p);
+    app.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { reg.vitesse = b.dataset.v; Stock.ecrire(`pluie:${p}`, reg); rendre(); });
+    document.getElementById("accel").onclick = () => { reg.accel = !reg.accel; Stock.ecrire(`pluie:${p}`, reg); rendre(); };
+    document.getElementById("go").onclick = () => jouerPluie(p, reg);
+  }
+  rendre();
+}
+
+function jouerPluie(p, reg) {
+  const l = liste(p);
+  const entrees = tirerSerie(p, 20);
+  // un peu plus de mots justes que de fautes, dans un ordre mélangé
+  const nbJustes = Math.ceil(entrees.length * 0.55);
+  const types = melanger(entrees.map((_, k) => k < nbJustes));
+  const file = entrees.map((e, k) => ({ e, juste: types[k], texte: types[k] ? e.mot : piegesPour(e, 1)[0] }));
+  const base = VITESSES.find(v => v.id === reg.vitesse).duree;
+  const VIES = 5;
+  let vies = VIES, score = 0, sortis = 0, duree = base;
+  let actifs = [], erreurs = [], attente = 0, pause = 0, dernier = null, couloirs = [], fini = false;
+
+  afficher(`
+    <div class="barre">
+      <button class="bouton" id="stop">✕ Arrêter</button>
+      <div class="progression"><span class="aide" id="vitesse"></span></div>
+      <div class="vies" id="vies"></div>
+      <div class="etoiles">${ICONES.etoile}<span id="score">0</span></div>
+    </div>
+    <main class="scene" style="padding:14px;gap:12px;justify-content:flex-start">
+      <p class="consigne" style="font-size:19px">Touche les mots bien écrits, laisse tomber les fautes</p>
+      <div class="ciel" id="ciel"></div>
+      <div class="message" id="message" aria-live="polite"></div>
+    </main>
+  `);
+  const ciel = document.getElementById("ciel");
+  document.getElementById("stop").onclick = () => ecranPluie(p);
+  const majVies = () => { document.getElementById("vies").innerHTML = Array.from({ length: VIES }, (_, k) => ICONES.coeur.replace("<svg", `<svg${k < vies ? "" : ' class="perdue"'}`)).join(""); };
+  const majVitesse = () => { document.getElementById("vitesse").textContent = `${file.length - sortis} mots à venir${reg.accel ? ` · vitesse ×${(base / duree).toFixed(1).replace(".", ",")}` : ""}`; };
+  majVies(); majVitesse();
+
+  function lancer() {
+    const it = file[sortis++];
+    const nb = Math.max(2, Math.min(4, Math.floor(ciel.clientWidth / 200)));
+    let c = alea(nb);
+    for (let g = 0; g < 6 && couloirs.slice(-Math.min(2, nb - 1)).includes(c); g++) c = alea(nb);
+    couloirs.push(c);
+    const el = document.createElement("div");
+    el.className = "goutte";
+    el.textContent = it.e.det ? avecDet(it.e, it.texte) : it.texte;
+    el.style.left = ((c + 0.5) / nb * 100) + "%";
+    ciel.appendChild(el);
+    const o = { it, el, y: -50, fige: false };
+    el.addEventListener("pointerdown", ev => { ev.preventDefault(); toucher(o); });
+    actifs.push(o);
+    // accélération douce : un peu plus vite tous les 4 mots
+    if (reg.accel && sortis % 4 === 0) duree = Math.max(3, duree * 0.92);
+    majVitesse();
+  }
+  function retirer(o, ms) { o.fige = true; plusTard(() => { o.el.remove(); actifs = actifs.filter(x => x !== o); }, ms); }
+  function perdreVie(e) {
+    vies--; majVies();
+    if (!erreurs.includes(e)) erreurs.push(e);
+    noterResultat(p, e, false);
+    son("ko");
+  }
+  function toucher(o) {
+    if (o.fige || fini) return;
+    if (o.it.juste) {
+      score++;
+      document.getElementById("score").textContent = score;
+      noterResultat(p, o.it.e, true);
+      son("ok");
+      o.el.classList.add("attrape");
+      retirer(o, 450);
+      return;
+    }
+    // elle a touché une faute : on montre la bonne orthographe et la pluie s'arrête un instant
+    o.el.classList.add("fautee");
+    o.el.innerHTML = `<s>${esc(o.it.texte)}</s> → <b>${esc(o.it.e.mot)}</b>`;
+    message("Attention, il y avait une faute !", "ko");
+    perdreVie(o.it.e);
+    pause = 1.8;
+    retirer(o, 1800);
+  }
+  function auSol(o) {
+    if (!o.it.juste) { o.el.classList.add("evitee"); retirer(o, 600); return; }
+    o.el.classList.add("manquee");
+    o.el.innerHTML = `${esc(o.it.e.det ? avecDet(o.it.e, o.it.texte) : o.it.texte)}<small>était bien écrit !</small>`;
+    message("Ce mot était juste, il fallait le toucher.", "ko");
+    perdreVie(o.it.e);
+    pause = 1.5;
+    retirer(o, 1500);
+  }
+  function terminer() {
+    if (fini) return;
+    fini = true;
+    const sur = nbJustes;
+    const cle = `record:${p}:pluie`;
+    const rec = Stock.lire(cle, null);
+    const nouveau = score > 0 && (!rec || score / sur > rec.points / rec.sur);
+    if (nouveau) Stock.ecrire(cle, { points: score, sur });
+    const ratio = score / sur;
+    const tampon = vies <= 0 ? "Oh non !" : ratio >= 0.9 ? "Excellent !" : ratio >= 0.7 ? "Très bien !" : "Bien !";
+    const plusVite = VITESSES[VITESSES.findIndex(v => v.id === reg.vitesse) + 1];
+    afficher(`
+      <main class="scene fin">
+        <div class="tampon">${tampon}</div>
+        <div class="score-fin">${score}<small> / ${sur}</small></div>
+        <p class="sous-titre">${vies <= 0 ? "Tu n'as plus de cœurs, mais tu peux réessayer." : nouveau ? "Nouveau record !" : `Tu as attrapé ${score} mot${score > 1 ? "s" : ""} bien écrit${score > 1 ? "s" : ""}.`}</p>
+        ${erreurs.length ? `<div class="a-revoir"><h3>Les mots à revoir</h3><ul>${erreurs.map(e => `<li>${esc(affiche(e))}</li>`).join("")}</ul></div>` : ""}
+        <div class="ligne-boutons">
+          <button class="bouton plein" id="rejouer">Rejouer</button>
+          ${vies > 0 && ratio >= 0.9 && plusVite ? `<button class="bouton" id="plus-vite">Essayer en ${plusVite.nom}</button>` : ""}
+          <button class="bouton" id="reglages">Changer la vitesse</button>
+          <button class="bouton" id="menu">Autre jeu</button>
+        </div>
+      </main>
+    `);
+    son(vies > 0 ? "fin" : "ko");
+    document.getElementById("rejouer").onclick = () => jouerPluie(p, reg);
+    const pv = document.getElementById("plus-vite");
+    if (pv) pv.onclick = () => { reg.vitesse = plusVite.id; Stock.ecrire(`pluie:${p}`, reg); jouerPluie(p, reg); };
+    document.getElementById("reglages").onclick = () => ecranPluie(p);
+    document.getElementById("menu").onclick = () => ecranMenu(p);
+  }
+  function boucle(t) {
+    if (fini || document.getElementById("ciel") !== ciel) return; // on a quitté l'écran
+    const dt = dernier === null ? 0 : Math.min(0.05, (t - dernier) / 1000);
+    dernier = t;
+    if (pause > 0) pause -= dt;
+    else if (vies <= 0) { terminer(); return; }
+    else {
+      const h = ciel.clientHeight;
+      const v = (h + 50) / duree;
+      for (const o of actifs) {
+        if (o.fige) continue;
+        o.y += v * dt;
+        if (o.y >= h - o.el.offsetHeight - 8) { o.y = h - o.el.offsetHeight - 8; auSol(o); }
+        o.el.style.transform = `translate(-50%, ${o.y}px)`;
+      }
+      attente -= dt;
+      if (attente <= 0 && sortis < file.length && vies > 0) {
+        lancer();
+        attente = duree * (l.niveau === 1 ? 0.6 : 0.45);
+      }
+    }
+    if (sortis >= file.length && !actifs.length) { terminer(); return; }
+    requestAnimationFrame(boucle);
+  }
+  requestAnimationFrame(boucle);
+}
 
 /* =========================================================
    Les mots mêlés
