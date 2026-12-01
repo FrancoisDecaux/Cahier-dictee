@@ -21,7 +21,8 @@ Il est aussi possible de modifier une liste directement dans l'app, via « Espac
 3. **Le mot en morceaux** : remettre lettres ou syllabes dans l'ordre.
 4. **La dictée** : écouter le mot et l'écrire.
 5. **Le flash** : voir le mot quelques secondes, puis l'écrire de mémoire.
-6. **Le grand mélange** : un peu de chaque.
+6. **Les mots mêlés** : retrouver les mots cachés dans une grille (plusieurs grilles pour une longue liste).
+7. **Le grand mélange** : un peu de chaque.
 
 Chaque partie compte 10 mots. Les mots ratés reviennent plus souvent dans les parties suivantes.
 

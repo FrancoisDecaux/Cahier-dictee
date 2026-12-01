@@ -408,6 +408,52 @@
   .garde { max-width: 420px; align-self: center; width: 100%; text-align: center; }
   .garde .pave { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 
+  /* mots mêlés */
+  .meles { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; align-items: flex-start; width: 100%; }
+  .grille {
+    --n: 10;
+    display: grid;
+    grid-template-columns: repeat(var(--n), 1fr);
+    width: min(100%, 600px);
+    aspect-ratio: 1;
+    border: 2px solid var(--encre);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--papier);
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .cg {
+    display: flex; align-items: center; justify-content: center;
+    font-size: calc(min(100vw - 72px, 600px) / var(--n) * .58);
+    font-weight: 700;
+    line-height: 1;
+    border-right: 1px solid var(--carreau);
+    border-bottom: 1px solid var(--carreau);
+    cursor: pointer;
+  }
+  .cg.choisie { background: var(--fluo) !important; }
+  .cg.depart { background: var(--fluo); box-shadow: inset 0 0 0 3px var(--encre); }
+  .cg.faux { background: var(--surligneur-rouge) !important; }
+  .cg.indice { animation: indice .5s ease-in-out 3; }
+  @keyframes indice { 50% { background: var(--fluo); transform: scale(1.15); } }
+  .liste-meles { display: flex; flex-wrap: wrap; gap: 8px; max-width: 600px; justify-content: center; align-content: flex-start; flex: 1 1 220px; }
+  .liste-meles button {
+    font-size: 22px; font-weight: 700;
+    padding: 6px 12px;
+    border: 2px solid var(--encre);
+    border-radius: 10px;
+    background: var(--blanc);
+  }
+  .liste-meles button.trouve { background: var(--vert-pale); border-color: var(--vert); color: var(--vert); text-decoration: line-through; text-decoration-thickness: 2px; }
+  .choix-grilles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; width: 100%; max-width: 700px; }
+  .choix-grilles .bouton { min-height: 80px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .choix-grilles .bouton small { font-weight: 400; font-size: 15px; color: var(--encre-douce); }
+  .choix-grilles .bouton.finie { background: var(--vert-pale); border-color: var(--vert); }
+  .ap-case { display: inline-flex; width: 1.25em; height: 1.25em; align-items: center; justify-content: center; font-size: 19px; border: 1px solid var(--carreau-fort); }
+  .ap-case.on { background: var(--surligneur-vert); }
+
   @media (max-width: 560px) {
     .touche { height: 48px; font-size: 21px; }
     .rang { gap: 4px; }
@@ -775,6 +821,7 @@ const JEUX = [
   { id: "morceaux", nom: "Le mot en morceaux", desc: "Remets les morceaux dans l'ordre." },
   { id: "dictee", nom: "La dictée", desc: "Écoute le mot et écris-le." },
   { id: "flash", nom: "Le flash", desc: "Regarde bien le mot, puis écris-le de mémoire." },
+  { id: "meles", nom: "Les mots mêlés", desc: "Retrouve les mots cachés dans la grille." },
   { id: "melange", nom: "Le grand mélange", desc: "Un peu de chaque jeu, au hasard." }
 ];
 
@@ -796,6 +843,11 @@ function apercu(id, p) {
     return melanger(s).slice(0, 4).map(x => `<span class="ap-tuile">${esc(x)}</span>`).join("");
   }
   if (id === "dictee") return `<span class="haut-parleur">${ICONES.son}</span> « ${esc(affiche(e))} »`;
+  if (id === "meles") {
+    const t = [...w.toLowerCase().replace(/[\s'-]/g, "")].slice(0, 5);
+    const bruit = () => choisir("aeinrstulo".split(""));
+    return [bruit(), ...t, bruit()].map((c, k) => `<span class="ap-case${k > 0 && k <= t.length ? " on" : ""}">${esc(c)}</span>`).join("");
+  }
   if (id === "flash") return `<span style="opacity:.35">${esc(w)}</span> → <span class="ap-trou" style="width:2.5em"></span>`;
   return `<span class="ap-tuile">?</span><span class="ap-tuile">${esc(syllabes(w)[0])}</span><span class="haut-parleur">${ICONES.son}</span><span class="ap-trou"></span>`;
 }
@@ -810,6 +862,15 @@ function ecranMenu(p) {
     <div class="jeux">
       ${JEUX.map(j => {
         const rec = Stock.lire(`record:${p}:${j.id}`, null);
+        if (j.id === "meles") {
+          const nb = grillesDe(p).length, finies = grillesFinies(p).length;
+          return `<button class="carte-jeu" data-j="meles">
+          <div class="apercu" aria-hidden="true">${apercu(j.id, p)}</div>
+          <h3>${j.nom}</h3>
+          <p>${j.desc}</p>
+          <span class="record">${nb === 1 ? (finies ? "Grille finie ✓" : "Pas encore joué") : finies ? `${finies} grille${finies > 1 ? "s" : ""} finie${finies > 1 ? "s" : ""} sur ${nb}` : `${nb} grilles à faire`}</span>
+        </button>`;
+        }
         return `<button class="carte-jeu${j.id === "melange" ? " vedette" : ""}" data-j="${j.id}">
           <div class="apercu" aria-hidden="true">${apercu(j.id, p)}</div>
           <h3>${j.nom}</h3>
@@ -820,7 +881,7 @@ function ecranMenu(p) {
     </div>
   `);
   document.getElementById("retour").onclick = ecranAccueil;
-  app.querySelectorAll(".carte-jeu").forEach(b => b.onclick = () => lancerPartie(p, b.dataset.j));
+  app.querySelectorAll(".carte-jeu").forEach(b => b.onclick = () => b.dataset.j === "meles" ? ecranGrilles(p) : lancerPartie(p, b.dataset.j));
 }
 
 /* =========================================================
@@ -1249,6 +1310,212 @@ MOTEURS.flash = (e, zone) => {
   }
   montrer();
 };
+
+/* =========================================================
+   Les mots mêlés
+   ========================================================= */
+// Les mots de la liste sont répartis en grilles (une seule pour une petite liste).
+// Le découpage reste le même toute la semaine : il dépend du titre et des mots.
+function grillesDe(p) {
+  const l = liste(p);
+  const n = l.entrees.length;
+  const parGrille = l.niveau === 1 ? 10 : 8;
+  const nb = Math.max(1, Math.ceil(n / parGrille));
+  let graine = 0;
+  for (const c of l.titre + l.entrees.map(e => e.id).join("|")) graine = (graine * 31 + c.charCodeAt(0)) >>> 0;
+  const hasard = () => { graine = (graine + 0x6D2B79F5) >>> 0; let t = graine; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const ordre = l.entrees.slice();
+  for (let i = ordre.length - 1; i > 0; i--) { const j = Math.floor(hasard() * (i + 1)); [ordre[i], ordre[j]] = [ordre[j], ordre[i]]; }
+  const grilles = Array.from({ length: nb }, () => []);
+  ordre.forEach((e, k) => grilles[k % nb].push(e));
+  return grilles;
+}
+const cleGrilles = p => `meles:${p}:${liste(p).titre}`;
+const grillesFinies = p => Stock.lire(cleGrilles(p), []);
+
+function ecranGrilles(p) {
+  const grilles = grillesDe(p);
+  if (grilles.length === 1) { ecranMeles(p, 0); return; }
+  const finies = grillesFinies(p);
+  afficher(`
+    <div class="barre"><button class="bouton" id="stop">← Menu</button></div>
+    <main class="scene">
+      <p class="nom-jeu">Les mots mêlés</p>
+      <p class="consigne">Choisis une grille</p>
+      <div class="choix-grilles">
+        ${grilles.map((g, k) => `<button class="bouton${finies.includes(k) ? " finie" : ""}" data-k="${k}">Grille ${k + 1}${finies.includes(k) ? " ✓" : ""}<small>${g.length} mots</small></button>`).join("")}
+      </div>
+    </main>
+  `);
+  document.getElementById("stop").onclick = () => ecranMenu(p);
+  app.querySelectorAll("[data-k]").forEach(b => b.onclick = () => ecranMeles(p, +b.dataset.k));
+}
+
+const texteGrille = e => e.mot.toLowerCase().replace(/[\s'-]/g, "");
+
+function construireGrille(entrees, niveau) {
+  // CE1 : de gauche à droite et de haut en bas. CM1 : en plus, en diagonale.
+  const dirs = niveau === 1 ? [[0, 1], [1, 0]] : [[0, 1], [1, 0], [1, 1]];
+  const mots = entrees.map(e => ({ e, lettres: [...texteGrille(e)] })).sort((a, b) => b.lettres.length - a.lettres.length);
+  let taille = Math.max(niveau === 1 ? 10 : 11, mots[0].lettres.length);
+  for (let essai = 1; ; essai++) {
+    if (essai % 40 === 0) taille++;
+    const g = Array.from({ length: taille * taille }, () => null);
+    const places = [];
+    let ok = true;
+    for (const m of mots) {
+      const L = m.lettres;
+      let pose = false;
+      for (let t = 0; t < 300 && !pose; t++) {
+        const [dl, dc] = choisir(dirs);
+        const l0 = alea(taille - dl * (L.length - 1)), c0 = alea(taille - dc * (L.length - 1));
+        const cases = L.map((_, k) => (l0 + dl * k) * taille + c0 + dc * k);
+        if (cases.some((i, k) => g[i] !== null && g[i] !== L[k])) continue;
+        cases.forEach((i, k) => g[i] = L[k]);
+        places.push({ e: m.e, texte: L.join(""), cases, trouve: false });
+        pose = true;
+      }
+      if (!pose) { ok = false; break; }
+    }
+    if (!ok) continue;
+    // Lettres de remplissage : surtout des lettres courantes, et les accents des mots,
+    // pour que les lettres accentuées ne trahissent pas les mots cachés.
+    const accents = [...new Set(mots.flatMap(m => m.lettres).filter(c => !/[a-z]/.test(c)))];
+    const sac = "aaaaaaabbccdddeeeeeeeeeeffgghhiiiiiiijlllllmmmnnnnnnoooooppqrrrrrrssssssstttttttuuuuuvvxyz"
+      + ["é", "é", "è"].concat(accents, accents).join("");
+    for (let i = 0; i < g.length; i++) if (g[i] === null) g[i] = sac[alea(sac.length)];
+    return { taille, g, places: entrees.map(e => places.find(x => x.e === e)) };
+  }
+}
+
+const COULEURS_MELES = ["#8EE0A8", "#FFD27A", "#9BD3F5", "#F7B3CF", "#C9B6F2", "#FFB38A", "#A8E6E0", "#E2E58A", "#B8D98C", "#F2C6A0"];
+
+function ecranMeles(p, k) {
+  const l = liste(p);
+  const grilles = grillesDe(p);
+  const entrees = grilles[k];
+  const { taille, g, places } = construireGrille(entrees, l.niveau);
+  let trouves = 0, debut = null, attente = null, glisse = false, courant = [];
+  afficher(`
+    <div class="barre">
+      <button class="bouton" id="stop">← ${grilles.length > 1 ? "Grilles" : "Menu"}</button>
+      <div class="progression"></div>
+      <div class="etoiles">${ICONES.etoile}<span id="compte">0/${places.length}</span></div>
+    </div>
+    <main class="scene">
+      <p class="nom-jeu">Les mots mêlés${grilles.length > 1 ? ` · grille ${k + 1}/${grilles.length}` : ""}</p>
+      <p class="consigne" id="consigne">Trouve les ${places.length} mots cachés. Glisse ton doigt dessus${l.niveau === 1 ? " (→ ou ↓)" : " (→, ↓ ou ↘)"}</p>
+      <div class="meles">
+        <div class="grille" id="grille" style="--n:${taille}">${g.map((c, i) => `<div class="cg" data-i="${i}">${esc(c)}</div>`).join("")}</div>
+        <div class="liste-meles" id="liste">${places.map((x, n) => `<button data-n="${n}">${x.e.det ? `<span class="det">${esc(x.e.det)}${x.e.det.endsWith("'") ? "" : " "}</span>` : ""}${esc(x.e.mot)}</button>`).join("")}</div>
+      </div>
+      <div class="ligne-boutons" id="actions"><button class="bouton" id="indice">Un indice</button></div>
+      <div class="message" id="message" aria-live="polite"></div>
+    </main>
+  `);
+  document.getElementById("stop").onclick = () => grilles.length > 1 ? ecranGrilles(p) : ecranMenu(p);
+  const grille = document.getElementById("grille");
+  const cellules = [...grille.children];
+  app.querySelectorAll("#liste button").forEach(b => b.onclick = () => dire(affiche(places[+b.dataset.n].e)));
+
+  function caseSous(ev) {
+    const el = document.elementFromPoint(ev.clientX, ev.clientY);
+    const c = el && el.closest ? el.closest(".cg") : null;
+    return c && grille.contains(c) ? +c.dataset.i : null;
+  }
+  // Les cases entre a et b, si elles sont alignées (ligne, colonne ou diagonale)
+  function ligne(a, b) {
+    const la = Math.floor(a / taille), ca = a % taille, lb = Math.floor(b / taille), cb = b % taille;
+    const dl = lb - la, dc = cb - ca;
+    if (dl && dc && Math.abs(dl) !== Math.abs(dc)) return null;
+    const n = Math.max(Math.abs(dl), Math.abs(dc));
+    const sl = Math.sign(dl), sc = Math.sign(dc);
+    return Array.from({ length: n + 1 }, (_, k) => (la + sl * k) * taille + ca + sc * k);
+  }
+  function dessiner() {
+    cellules.forEach((c, i) => {
+      c.classList.toggle("choisie", courant.includes(i));
+      c.classList.toggle("depart", attente === i);
+    });
+  }
+  function valider() {
+    const sel = courant.slice();
+    courant = []; dessiner();
+    if (sel.length < 2) return;
+    const texte = sel.map(i => g[i]).join(""), envers = [...texte].reverse().join("");
+    const n = places.findIndex(x => !x.trouve && (x.texte === texte || x.texte === envers));
+    if (n < 0) {
+      sel.forEach(i => cellules[i].classList.add("faux"));
+      plusTard(() => sel.forEach(i => cellules[i].classList.remove("faux")), 500);
+      return;
+    }
+    const x = places[n];
+    x.trouve = true; trouves++;
+    sel.forEach(i => cellules[i].style.background = COULEURS_MELES[n % COULEURS_MELES.length]);
+    app.querySelector(`#liste button[data-n="${n}"]`).classList.add("trouve");
+    document.getElementById("compte").textContent = `${trouves}/${places.length}`;
+    son("ok");
+    dire(affiche(x.e));
+    if (trouves === places.length) finir();
+    else message(choisir(BRAVOS), "ok");
+  }
+  function finir() {
+    const finies = grillesFinies(p);
+    if (!finies.includes(k)) Stock.ecrire(cleGrilles(p), finies.concat(k));
+    const suivante = grilles.findIndex((_, n) => n !== k && !grillesFinies(p).includes(n));
+    document.getElementById("consigne").textContent = "Tu as trouvé tous les mots !";
+    message("Bravo !", "ok");
+    plusTard(() => son("fin"), 400);
+    document.getElementById("actions").innerHTML = `
+      ${suivante >= 0 ? `<button class="bouton plein" id="suite">Grille suivante →</button>` : ""}
+      <button class="bouton${suivante >= 0 ? "" : " plein"}" id="encore">Nouvelle grille</button>
+      <button class="bouton" id="menu">Autre jeu</button>`;
+    if (suivante >= 0) document.getElementById("suite").onclick = () => ecranMeles(p, suivante);
+    document.getElementById("encore").onclick = () => ecranMeles(p, k);
+    document.getElementById("menu").onclick = () => ecranMenu(p);
+  }
+
+  grille.addEventListener("pointerdown", ev => {
+    const c = caseSous(ev);
+    if (c === null) return;
+    ev.preventDefault();
+    // Deuxième toucher : on relie la case de départ à celle-ci
+    if (attente !== null && attente !== c) {
+      courant = ligne(attente, c) || [];
+      attente = null;
+      valider();
+      return;
+    }
+    attente = null;
+    debut = c; courant = [c]; glisse = false;
+    try { grille.setPointerCapture(ev.pointerId); } catch (e) {}
+    dessiner();
+  });
+  grille.addEventListener("pointermove", ev => {
+    if (debut === null) return;
+    const c = caseSous(ev);
+    if (c === null) return;
+    const l2 = ligne(debut, c);
+    if (l2) { courant = l2; if (c !== debut) glisse = true; dessiner(); }
+  });
+  const lacher = () => {
+    if (debut === null) return;
+    // Simple toucher : la case devient le départ, le toucher suivant donne l'arrivée
+    if (!glisse) { attente = debut; debut = null; courant = []; dessiner(); return; }
+    debut = null;
+    valider();
+  };
+  grille.addEventListener("pointerup", lacher);
+  grille.addEventListener("pointercancel", lacher);
+
+  document.getElementById("indice").onclick = () => {
+    const x = places.find(y => !y.trouve);
+    if (!x) return;
+    const c = cellules[x.cases[0]];
+    c.classList.remove("indice"); void c.offsetWidth; c.classList.add("indice");
+    message(`Cherche « ${x.e.mot} » : il commence ici !`);
+  };
+}
 
 /* =========================================================
    Espace parent
