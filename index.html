@@ -563,7 +563,7 @@ function lireEntree(brute) {
   const o = typeof brute === "string" ? { mot: brute } : Object.assign({}, brute);
   const texte = String(o.mot).replace(/[’`]/g, "'").replace(/\s+/g, " ").trim();
   let det = "", mot = texte, m;
-  if ((m = texte.match(/^(les|le|la|un|une|des)\s+(.+)$/i))) { det = m[1]; mot = m[2]; }
+  if ((m = texte.match(/^(les|le|la|un|une|des|du)\s+(.+)$/i))) { det = m[1]; mot = m[2]; }
   else if ((m = texte.match(/^(l')(.+)$/i))) { det = m[1]; mot = m[2]; }
   return { id: texte, det, mot, pieges: o.pieges || null, phrase: o.phrase || null };
 }

@@ -74,18 +74,18 @@ const LISTES = {
     prenom: "",
     classe: "CE1",
     niveau: 1,
-    titre: "Les accents",
+    titre: "La lettre s",
     mots: [
-      { mot: "fêter", pieges: ["féter", "fèter", "feter"], phrase: "Nous allons {} l'anniversaire de Papi." },
-      { mot: "décorer", pieges: ["dècorer", "decorer", "décoré"], phrase: "On va {} le sapin." },
-      { mot: "déjà", pieges: ["déja", "dèjà", "deja"], phrase: "Il est {} l'heure de dormir." },
-      { mot: "le lièvre", pieges: ["liévre", "lievre", "lièvr"], phrase: "Le {} court très vite." },
-      { mot: "la Chine", pieges: ["chine", "Chinne", "Shine"], phrase: "La Grande Muraille est en {}." },
-      { mot: "préparer", pieges: ["prèparer", "preparer", "préparé"], phrase: "Je vais {} mon cartable." },
-      { mot: "là-bas", pieges: ["la-bas", "là bas", "là-ba"], phrase: "Regarde le bateau, {} !" },
-      { mot: "un pétard", pieges: ["pètard", "pétar", "pétart"], phrase: "Le {} fait un grand bruit." },
-      { mot: "le défilé", pieges: ["défilè", "défiler", "défillé"], phrase: "Le {} passe dans la rue." },
-      { mot: "drôle", pieges: ["drole", "drolle", "drôl"], phrase: "Ce clown est très {}." }
+      { mot: "un légume", pieges: ["lègume", "légumme", "legume"], phrase: "La carotte est un {}." },
+      { mot: "manger", pieges: ["mangé", "menger", "manjer"], phrase: "J'aime {} des pommes." },
+      { mot: "cuisiner", pieges: ["cuisiné", "cuiziner", "quisiner"], phrase: "Papa aime {} le dimanche." },
+      { mot: "une sauce", pieges: ["sausse", "sose", "sauçe"], phrase: "Je mets de la {} sur mes pâtes." },
+      { mot: "un pays", pieges: ["pay", "péi", "payis"], phrase: "La France est un {}." },
+      { mot: "du poisson", pieges: ["poison", "poissont", "poisseon"], phrase: "Le pêcheur attrape du {}." },
+      { mot: "un repas", pieges: ["repa", "repat", "reppas"], phrase: "Le dîner est le {} du soir." },
+      { mot: "proposer", pieges: ["proposé", "propozer", "proposser"], phrase: "Je vais te {} un jeu." },
+      { mot: "sucré", pieges: ["sucrè", "sukré", "sucrer"], phrase: "Ce gâteau est très {}." },
+      { mot: "sauvage", pieges: ["sovage", "sauvaje", "sauvagge"], phrase: "Le loup est un animal {}." }
     ]
   }
 };
