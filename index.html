@@ -408,6 +408,20 @@
   .garde { max-width: 420px; align-self: center; width: 100%; text-align: center; }
   .garde .pave { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 
+  /* la liste des mots à relire */
+  .liste-mots { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; width: 100%; }
+  .liste-mots button {
+    text-align: left;
+    font-size: 26px; font-weight: 700; line-height: 1.3;
+    padding: 10px 14px;
+    border: 2px solid var(--encre);
+    border-radius: 12px;
+    background: var(--papier);
+  }
+  .liste-mots button.actif { background: var(--fluo-pale); box-shadow: inset 0 0 0 2px var(--encre); }
+  .liste-mots mark, .phrase mark { background: linear-gradient(transparent 55%, var(--fluo) 55%); color: inherit; }
+  .phrase-lue { min-height: 76px; display: flex; align-items: center; justify-content: center; }
+
   /* le pendu aux ballons */
   .ballons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; min-height: 62px; }
   .ballon {
@@ -781,7 +795,7 @@ function lettresDifficiles(w) {
   const res = new Set();
   const marquer = (re, f) => { let m; const r = new RegExp(re.source, "g"); while ((m = r.exec(bas))) { f(m).forEach(i => res.add(i)); if (!m[0].length) r.lastIndex++; } };
   marquer(/([bcdfglmnprst])\1/, m => [m.index, m.index + 1]);
-  marquer(/[éèêëàâîïôûùç]/, m => [m.index]);
+  marquer(/[éèêëàâîïôûùçœ]/, m => [m.index]);
   marquer(/eau/, m => [m.index, m.index + 1, m.index + 2]);
   marquer(/au|ai|ei/, m => [m.index, m.index + 1]);
   marquer(/[pt]h/, m => [m.index + 1]);
@@ -877,6 +891,7 @@ function ecranAccueil() {
 
 /* ---------- Menu des jeux ---------- */
 const JEUX = [
+  { id: "liste", nom: "Mes mots", desc: "Relis et écoute tous tes mots avant de jouer." },
   { id: "choix", nom: "Le bon mot", desc: "Trouve la bonne orthographe parmi trois." },
   { id: "trous", nom: "Les lettres cachées", desc: "Remets les lettres qui manquent." },
   { id: "morceaux", nom: "Le mot en morceaux", desc: "Remets les morceaux dans l'ordre." },
@@ -893,6 +908,7 @@ function apercu(id, p) {
   const longs = l.entrees.filter(e => e.mot.length >= 5 && !/[\s']/.test(e.mot));
   const e = choisir(longs.length ? longs : l.entrees);
   const w = e.mot;
+  if (id === "liste") return l.entrees.slice(0, 3).map(x => `<span class="ap-tuile">${esc(x.mot)}</span>`).join("") + "…";
   if (id === "choix") {
     const f = piegesPour(e, 1)[0];
     return `<span class="ap-barre">${esc(f)}</span><span class="ap-juste">${esc(w)}</span>`;
@@ -930,6 +946,14 @@ function ecranMenu(p) {
     <div class="jeux">
       ${JEUX.map(j => {
         const rec = Stock.lire(`record:${p}:${j.id}`, null);
+        if (j.id === "liste") {
+          return `<button class="carte-jeu" data-j="liste">
+          <div class="apercu" aria-hidden="true">${apercu(j.id, p)}</div>
+          <h3>${j.nom}</h3>
+          <p>${j.desc}</p>
+          <span class="record">${l.entrees.length} mots</span>
+        </button>`;
+        }
         if (j.id === "meles") {
           const nb = grillesDe(p).length, finies = grillesFinies(p).length;
           return `<button class="carte-jeu" data-j="meles">
@@ -949,7 +973,7 @@ function ecranMenu(p) {
     </div>
   `);
   document.getElementById("retour").onclick = ecranAccueil;
-  app.querySelectorAll(".carte-jeu").forEach(b => b.onclick = () => b.dataset.j === "meles" ? ecranGrilles(p) : b.dataset.j === "pluie" ? ecranPluie(p) : lancerPartie(p, b.dataset.j));
+  app.querySelectorAll(".carte-jeu").forEach(b => b.onclick = () => b.dataset.j === "liste" ? ecranListe(p) : b.dataset.j === "meles" ? ecranGrilles(p) : b.dataset.j === "pluie" ? ecranPluie(p) : lancerPartie(p, b.dataset.j));
 }
 
 /* =========================================================
@@ -1435,6 +1459,36 @@ MOTEURS.pendu = (e, zone) => {
   });
   dessiner();
 };
+
+/* =========================================================
+   La liste des mots à relire
+   ========================================================= */
+function ecranListe(p) {
+  const l = liste(p);
+  // les lettres "à piège" de chaque mot sont surlignées
+  const surligne = w => { const d = lettresDifficiles(w); return [...w].map((c, i) => d.includes(i) ? `<mark>${esc(c)}</mark>` : esc(c)).join(""); };
+  afficher(`
+    <div class="barre"><button class="bouton" id="stop">← Menu</button></div>
+    <main class="scene" style="justify-content:flex-start">
+      <p class="nom-jeu">Mes mots · ${esc(l.titre)}</p>
+      <p class="consigne">Touche un mot pour l'écouter</p>
+      <div class="phrase-lue"><p class="phrase" id="phrase-lue">Les lettres surlignées sont celles où il faut faire attention.</p></div>
+      <div class="liste-mots">
+        ${l.entrees.map((e, n) => `<button data-n="${n}">${e.det ? `<span class="det">${esc(e.det)}${e.det.endsWith("'") ? "" : " "}</span>` : ""}${surligne(e.mot)}</button>`).join("")}
+      </div>
+    </main>
+  `);
+  document.getElementById("stop").onclick = () => ecranMenu(p);
+  const boutons = [...app.querySelectorAll(".liste-mots button")];
+  boutons.forEach(b => b.onclick = () => {
+    const e = l.entrees[+b.dataset.n];
+    boutons.forEach(x => x.classList.toggle("actif", x === b));
+    document.getElementById("phrase-lue").innerHTML = e.phrase
+      ? esc(e.phrase).replace("{}", `<mark>${esc(e.mot)}</mark>`)
+      : `<mark>${esc(affiche(e))}</mark>`;
+    dire(e.phrase ? `${affiche(e)}. ... ${e.phrase.replace("{}", e.mot)}` : affiche(e));
+  });
+}
 
 /* =========================================================
    La pluie de mots

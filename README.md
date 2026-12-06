@@ -16,6 +16,7 @@ Il est aussi possible de modifier une liste directement dans l'app, via « Espac
 
 ## Les jeux
 
+0. **Mes mots** : la liste complète à relire et à écouter, avec les lettres difficiles surlignées.
 1. **Le bon mot** : choisir la bonne orthographe parmi trois.
 2. **Les lettres cachées** : compléter les lettres manquantes (jamais les mêmes d'une fois à l'autre).
 3. **Le mot en morceaux** : remettre lettres ou syllabes dans l'ordre.
