@@ -74,18 +74,18 @@ const LISTES = {
     prenom: "",
     classe: "CE1",
     niveau: 1,
-    titre: "La lettre s",
+    titre: "La lettre o",
     mots: [
-      { mot: "un légume", pieges: ["lègume", "légumme", "legume"], phrase: "La carotte est un {}." },
-      { mot: "manger", pieges: ["mangé", "menger", "manjer"], phrase: "J'aime {} des pommes." },
-      { mot: "cuisiner", pieges: ["cuisiné", "cuiziner", "quisiner"], phrase: "Papa aime {} le dimanche." },
-      { mot: "une sauce", pieges: ["sausse", "sose", "sauçe"], phrase: "Je mets de la {} sur mes pâtes." },
-      { mot: "un pays", pieges: ["pay", "péi", "payis"], phrase: "La France est un {}." },
-      { mot: "du poisson", pieges: ["poison", "poissont", "poisseon"], phrase: "Le pêcheur attrape du {}." },
-      { mot: "un repas", pieges: ["repa", "repat", "reppas"], phrase: "Le dîner est le {} du soir." },
-      { mot: "proposer", pieges: ["proposé", "propozer", "proposser"], phrase: "Je vais te {} un jeu." },
-      { mot: "sucré", pieges: ["sucrè", "sukré", "sucrer"], phrase: "Ce gâteau est très {}." },
-      { mot: "sauvage", pieges: ["sovage", "sauvaje", "sauvagge"], phrase: "Le loup est un animal {}." }
+      { mot: "le panda", pieges: ["pandat", "penda", "pandda"], phrase: "Le {} est noir et blanc." },
+      { mot: "roux", pieges: ["rou", "rous", "roue"], phrase: "Le renard est {}." },
+      { mot: "un arbre", pieges: ["arbr", "harbre", "arbres"], phrase: "Le singe grimpe dans un {}." },
+      { mot: "mignon", pieges: ["minion", "mignont", "mignion"], phrase: "Ce petit chat est {}." },
+      { mot: "la forêt", pieges: ["forèt", "foret", "forêts"], phrase: "Le loup vit dans la {}." },
+      { mot: "l'écorce", pieges: ["écorse", "ècorce", "écorsse"], phrase: "L'{} protège le tronc de l'arbre." },
+      { mot: "le bambou", pieges: ["banbou", "bamboo", "bambout"], phrase: "Le {} pousse très vite." },
+      { mot: "un oiseau", pieges: ["oizeau", "oisau", "oiseaux"], phrase: "Un {} chante sur la branche." },
+      { mot: "le sommet", pieges: ["somet", "sommé", "sommait"], phrase: "Nous montons au {} de la montagne." },
+      { mot: "un œuf", pieges: ["euf", "œf", "œufe"], phrase: "La poule a pondu un {}." }
     ]
   }
 };
